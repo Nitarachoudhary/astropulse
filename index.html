@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AstroPulse India — Your Daily Cosmic Reading</title>
+<meta name="description" content="Free daily horoscope readings for all 12 zodiac signs, personalized for India. Discover your lucky gemstone, number, and color today.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-1: #0a0e1f;
+    --night-2: #131933;
+    --night-3: #1c2348;
+    --gold: #d8a83d;
+    --gold-soft: #e8c878;
+    --vermillion: #c1440e;
+    --cream: #f3ecda;
+    --muted: #8d92b8;
+    --line: rgba(216,168,61,0.18);
+    --radius: 18px;
+    --shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: radial-gradient(ellipse at top, var(--night-3) 0%, var(--night-1) 60%);
+    color: var(--cream);
+    font-family: 'Work Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ---------- Starfield ---------- */
+  .starfield{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,0.6) 0, transparent 100%),
+      radial-gradient(1px 1px at 78% 15%, rgba(255,255,255,0.5) 0, transparent 100%),
+      radial-gradient(1.5px 1.5px at 35% 70%, rgba(255,255,255,0.4) 0, transparent 100%),
+      radial-gradient(1px 1px at 92% 60%, rgba(255,255,255,0.5) 0, transparent 100%),
+      radial-gradient(1px 1px at 60% 85%, rgba(255,255,255,0.4) 0, transparent 100%),
+      radial-gradient(1.5px 1.5px at 20% 90%, rgba(255,255,255,0.5) 0, transparent 100%),
+      radial-gradient(1px 1px at 50% 40%, rgba(255,255,255,0.35) 0, transparent 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    opacity: 0.9;
+  }
+
+  .wrap{ position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  /* ---------- Header ---------- */
+  header{ text-align: center; margin-bottom: 36px; }
+  .eyebrow{
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 10px;
+  }
+  h1{
+    font-family: 'Cormorant', serif;
+    font-weight: 700;
+    font-size: 2.6rem;
+    line-height: 1.1;
+    color: var(--cream);
+  }
+  h1 em{
+    color: var(--gold-soft);
+    font-style: italic;
+    font-weight: 600;
+  }
+  .subhead{
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-top: 10px;
+  }
+
+  /* ---------- Zodiac wheel (signature element) ---------- */
+  .wheel-stage{
+    position: relative;
+    width: 360px;
+    height: 360px;
+    margin: 40px auto 16px;
+  }
+  .wheel-center{
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 92px; height: 92px;
+    transform: translate(-50%,-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 60%, #8a6a1c 100%);
+    box-shadow: 0 0 40px rgba(216,168,61,0.45), inset 0 -4px 10px rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant', serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--night-1);
+    text-align: center;
+    line-height: 1.2;
+    padding: 6px;
+  }
+  .orbit-ring{
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 280px; height: 280px;
+    transform: translate(-50%,-50%);
+    border: 1px dashed var(--line);
+    border-radius: 50%;
+  }
+  .zodiac-btn{
+    position: absolute;
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: var(--night-2);
+    border: 1px solid var(--line);
+    color: var(--gold-soft);
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .zodiac-btn:hover{
+    transform: scale(1.18);
+    background: var(--night-3);
+    box-shadow: 0 0 18px rgba(216,168,61,0.35);
+  }
+  .zodiac-btn.active{
+    background: var(--gold);
+    color: var(--night-1);
+    box-shadow: 0 0 24px rgba(216,168,61,0.6);
+  }
+  .zodiac-btn .tip{
+    position: absolute;
+    bottom: -20px;
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    white-space: nowrap;
+    text-transform: uppercase;
+    opacity: 1;
+    transition: color 0.2s;
+  }
+  .zodiac-btn.label-top .tip{ bottom: auto; top: -20px; }
+  .zodiac-btn:hover .tip, .zodiac-btn.active .tip{ color: var(--gold-soft); }
+
+  @media (max-width: 420px){
+    .wheel-stage{ width: 300px; height: 300px; }
+    .orbit-ring{ width: 230px; height: 230px; }
+    .zodiac-btn{ width: 42px; height: 42px; font-size: 1.1rem; }
+    .wheel-center{ width: 76px; height: 76px; font-size: 0.68rem; }
+    .zodiac-btn .tip{ font-size: 0.52rem; }
+  }
+
+  .wheel-hint{
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin: 8px 0 32px;
+  }
+
+  /* ---------- Reading card ---------- */
+  .reading-card{
+    background: linear-gradient(160deg, var(--night-2) 0%, var(--night-3) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .reading-card.visible{ opacity: 1; transform: translateY(0); }
+
+  .reading-card-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+  }
+  .reading-sign{
+    font-family: 'Cormorant', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gold-soft);
+  }
+  .reading-date{
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .reading-text{
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: var(--cream);
+    margin-bottom: 20px;
+  }
+  .reading-stats{
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .stat-chip{
+    background: rgba(216,168,61,0.1);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .stat-chip b{ color: var(--gold-soft); font-weight: 600; }
+
+  .empty-state{
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 20px 0;
+  }
+
+  /* ---------- Gemstone section ---------- */
+  .gemstone-section{
+    margin-top: 28px;
+    background: linear-gradient(160deg, #1a1430 0%, var(--night-3) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .gemstone-section.visible{ opacity: 1; transform: translateY(0); }
+
+  .gemstone-section h3{
+    font-family: 'Cormorant', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--gold-soft);
+    margin-bottom: 4px;
+  }
+  .gemstone-section .gem-eyebrow{
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--vermillion);
+    font-weight: 600;
+  }
+  .gemstone-card{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .gemstone-info{ display: flex; flex-direction: column; gap: 2px; }
+  .gemstone-name{ font-size: 1.1rem; font-weight: 600; color: var(--cream); }
+  .gemstone-hindi{ font-size: 0.82rem; color: var(--muted); }
+  .gemstone-buy-btn{
+    background: var(--gold);
+    color: var(--night-1);
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+  .gemstone-buy-btn:hover{ background: var(--gold-soft); }
+  .gemstone-disclaimer{
+    font-size: 0.68rem;
+    color: var(--muted);
+    opacity: 0.7;
+    margin-top: 12px;
+  }
+
+  footer{
+    text-align: center;
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  footer a{ color: var(--gold-soft); text-decoration: none; }
+
+  /* ---------- Premium content blocks (shown when subscribed) ---------- */
+  .premium-block{
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+  }
+  .premium-block .premium-label{
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--vermillion);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .premium-block p{ font-size: 0.92rem; line-height: 1.6; color: var(--cream); }
+  .remedy-grid{ display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* ---------- Pricing section ---------- */
+  .pricing-section{ margin-top: 56px; }
+  .pricing-head{ text-align: center; margin-bottom: 28px; }
+  .pricing-head .eyebrow{ display: block; }
+  .pricing-head h2{
+    font-family: 'Cormorant', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--cream);
+    margin-top: 8px;
+  }
+  .pricing-head p{ color: var(--muted); font-size: 0.88rem; margin-top: 8px; }
+
+  .pricing-grid{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  @media (min-width: 680px){
+    .pricing-grid{ grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  .price-card{
+    background: linear-gradient(160deg, var(--night-2) 0%, var(--night-3) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+  }
+  .price-card.featured{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px rgba(216,168,61,0.3), var(--shadow);
+    position: relative;
+  }
+  .price-card.featured::before{
+    content: "Most Popular";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: var(--night-1);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .price-card-name{
+    font-family: 'Cormorant', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--gold-soft);
+  }
+  .price-card-tagline{ font-size: 0.78rem; color: var(--muted); margin-top: 2px; margin-bottom: 16px; }
+  .price-card-amount{
+    font-family: 'Cormorant', serif;
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--cream);
+  }
+  .price-card-amount span{ font-size: 0.85rem; color: var(--muted); font-weight: 400; font-family: 'Work Sans', sans-serif; }
+  .price-card-features{
+    list-style: none;
+    margin: 18px 0 22px;
+    flex-grow: 1;
+  }
+  .price-card-features li{
+    font-size: 0.84rem;
+    color: var(--cream);
+    padding: 6px 0;
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .price-card-features li::before{
+    content: "✦";
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 0.75rem;
+  }
+  .price-card-cta{
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-soft);
+    padding: 11px 0;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    font-family: 'Work Sans', sans-serif;
+  }
+  .price-card.featured .price-card-cta{
+    background: var(--gold);
+    color: var(--night-1);
+  }
+  .price-card-cta:hover{ background: var(--gold); color: var(--night-1); }
+  .price-card-cta:disabled{
+    opacity: 0.55;
+    cursor: default;
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  .price-card.free .price-card-cta{ background: rgba(255,255,255,0.06); border-color: var(--line); color: var(--muted); }
+
+  /* ---------- UPI Modal ---------- */
+  .modal-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(5,7,18,0.78);
+    backdrop-filter: blur(3px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open{ display: flex; }
+  .modal-box{
+    background: linear-gradient(160deg, var(--night-2) 0%, var(--night-3) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 380px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .modal-close{
+    position: absolute;
+    top: 16px; right: 16px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.3rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-close:hover{ color: var(--gold-soft); }
+  .modal-box h3{
+    font-family: 'Cormorant', serif;
+    font-size: 1.4rem;
+    color: var(--gold-soft);
+    margin-bottom: 4px;
+  }
+  .modal-box .modal-amount{
+    font-size: 1.1rem;
+    color: var(--cream);
+    margin-bottom: 18px;
+  }
+  .qr-wrap{
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .upi-pay-btn{
+    display: block;
+    text-align: center;
+    background: var(--gold);
+    color: var(--night-1);
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+  .upi-pay-btn:hover{ background: var(--gold-soft); }
+  .modal-divider{
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.72rem;
+    margin: 16px 0;
+    position: relative;
+  }
+  .modal-divider::before, .modal-divider::after{
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 38%;
+    height: 1px;
+    background: var(--line);
+  }
+  .modal-divider::before{ left: 0; }
+  .modal-divider::after{ right: 0; }
+  .unlock-input-row{ display: flex; gap: 8px; }
+  .unlock-input-row input{
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--cream);
+    font-size: 0.85rem;
+  }
+  .unlock-input-row input:focus{ outline: 1px solid var(--gold); }
+  .unlock-input-row button{
+    background: var(--vermillion);
+    color: var(--cream);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .unlock-msg{ font-size: 0.78rem; margin-top: 10px; min-height: 16px; }
+  .unlock-msg.success{ color: #7fd99a; }
+  .unlock-msg.error{ color: #e88a8a; }
+  .modal-note{ font-size: 0.72rem; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+
+  .link-btn{
+    background: none;
+    border: none;
+    color: var(--gold-soft);
+    font-size: 0.78rem;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    margin: 4px 0;
+    display: block;
+    text-align: center;
+    width: 100%;
+  }
+  .modal-box form.kundli-form{ margin-top: 4px; }
+  .modal-box form.kundli-form button[type="submit"]{
+    background: var(--gold);
+    color: var(--night-1);
+  }
+  .pd-success-box{
+    background: rgba(127,217,154,0.08);
+    border: 1px solid rgba(127,217,154,0.3);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.85rem;
+    color: #bfe9cc;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  /* ---------- Birth chart capture form (Kundli tier) ---------- */
+  .kundli-form{ display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .kundli-form input{
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--cream);
+    font-size: 0.85rem;
+    font-family: 'Work Sans', sans-serif;
+  }
+  .kundli-form input:focus{ outline: 1px solid var(--gold); }
+  .kundli-form button{
+    background: var(--gold);
+    color: var(--night-1);
+    border: none;
+    border-radius: 8px;
+    padding: 11px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .kundli-form button:hover{ background: var(--gold-soft); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="starfield"></div>
+
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">Vedic Astrology · Daily</span>
+    <h1>Astro<em>Pulse</em> India</h1>
+    <p class="subhead">Pick your sign. Read what today holds.</p>
+  </header>
+
+  <div class="wheel-stage" id="wheel-stage">
+    <div class="orbit-ring"></div>
+    <div class="wheel-center" id="wheel-center">Select<br>your sign</div>
+    <!-- zodiac buttons injected by JS -->
+  </div>
+  <p class="wheel-hint">Tap a symbol to reveal your reading</p>
+
+  <div class="reading-card" id="reading-card">
+    <div class="empty-state" id="empty-state">Your reading will appear here once you choose a sign above ✨</div>
+  </div>
+
+  <div class="gemstone-section" id="gemstone-section">
+    <span class="gem-eyebrow">Ratna · Gemstone</span>
+    <h3>Your Lucky Gemstone</h3>
+    <div class="gemstone-card" id="gemstone-card"></div>
+    <p class="gemstone-disclaimer">As an Amazon Associate, AstroPulse India earns from qualifying purchases.</p>
+  </div>
+
+  <div class="gemstone-section" id="kundli-section" style="display:none;">
+    <span class="gem-eyebrow">Kundli · Birth Chart</span>
+    <h3>Get Your Personal Kundli</h3>
+    <p style="font-size:0.85rem;color:var(--muted);margin-top:6px;">Share your birth details (and optionally a partner's, for a compatibility score). We'll prepare your chart and send it back on WhatsApp.</p>
+    <form class="kundli-form" id="kundli-form">
+      <input type="text" id="kundli-name" placeholder="Your full name" required>
+      <input type="date" id="kundli-dob" placeholder="Date of birth" required>
+      <input type="time" id="kundli-time" placeholder="Time of birth (if known)">
+      <input type="text" id="kundli-place" placeholder="Place of birth (city)" required>
+      <input type="text" id="kundli-partner-dob" placeholder="Partner's DOB (optional, for match score)">
+      <button type="submit">Send for my Kundli</button>
+    </form>
+  </div>
+
+  <!-- ---------- Pricing ---------- -->
+  <div class="pricing-section" id="pricing-section">
+    <div class="pricing-head">
+      <span class="eyebrow">Plans</span>
+      <h2>Go deeper than your sun sign</h2>
+      <p>Pay once via UPI. No recurring auto-debit, no card needed.</p>
+    </div>
+    <div class="pricing-grid">
+
+      <div class="price-card free">
+        <span class="price-card-name">Free</span>
+        <span class="price-card-tagline">What you have today</span>
+        <div class="price-card-amount">₹0</div>
+        <ul class="price-card-features">
+          <li>Daily sun-sign reading</li>
+          <li>Lucky number & color</li>
+          <li>Gemstone suggestion</li>
+        </ul>
+        <button class="price-card-cta" disabled>Current Plan</button>
+      </div>
+
+      <div class="price-card featured">
+        <span class="price-card-name">Personal</span>
+        <span class="price-card-tagline">For daily guidance</span>
+        <div class="price-card-amount">₹49<span> / month</span></div>
+        <ul class="price-card-features">
+          <li>Today's specific remedy — mantra, color, direction</li>
+          <li>Daily reading delivered on WhatsApp</li>
+          <li>Ad-free, longer reading (3–4x)</li>
+          <li>Weekly forecast</li>
+        </ul>
+        <button class="price-card-cta" onclick="openUpiModal('personal')">Subscribe</button>
+      </div>
+
+      <div class="price-card">
+        <span class="price-card-name">Kundli</span>
+        <span class="price-card-tagline">For the full picture</span>
+        <div class="price-card-amount">₹399<span> / quarter</span></div>
+        <ul class="price-card-features">
+          <li>Real birth chart — DOB, time & place based</li>
+          <li>Monthly & yearly (Varshphal) forecast</li>
+          <li>Compatibility / match score (Kundli Milan)</li>
+          <li>Everything in Personal</li>
+        </ul>
+        <button class="price-card-cta" onclick="openUpiModal('kundli')">Subscribe</button>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    Made with care in India · <a href="#" id="reset-link">Choose a different sign</a>
+  </footer>
+
+</div>
+
+<!-- ---------- UPI Payment Modal ---------- -->
+<div class="modal-overlay" id="upi-modal">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close-btn" aria-label="Close">✕</button>
+    <h3 id="modal-plan-name">Personal Plan</h3>
+    <p class="modal-amount" id="modal-amount">₹49</p>
+
+    <div class="qr-wrap" id="qr-code"></div>
+
+    <a href="#" id="upi-pay-link" class="upi-pay-btn">Pay with UPI app</a>
+
+    <div class="modal-divider">after paying, tell us</div>
+
+    <div id="payment-details-wrap">
+      <form class="kundli-form" id="payment-details-form">
+        <input type="text" id="pd-name" placeholder="Your name" required>
+        <input type="tel" id="pd-phone" placeholder="WhatsApp number" required pattern="[0-9+ ]{10,15}">
+        <input type="text" id="pd-utr" placeholder="UPI transaction ID / UTR number" required>
+        <button type="submit">Submit Payment Details</button>
+      </form>
+      <div class="unlock-msg" id="pd-msg"></div>
+    </div>
+
+    <button type="button" class="link-btn" id="toggle-code-entry">Already received your unlock code? Enter it here</button>
+    <div class="unlock-input-row" id="unlock-code-row" style="display:none;">
+      <input type="text" id="unlock-code-input" placeholder="Enter unlock code">
+      <button id="unlock-submit-btn">Unlock</button>
+    </div>
+    <div class="unlock-msg" id="unlock-msg"></div>
+
+    <p class="modal-note">Submit your transaction ID above — no need to message us separately. We'll verify and send your unlock code on WhatsApp, usually within a few hours.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ======================================================
+   CONFIG
+   ====================================================== */
+const DAILY_READINGS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRaQEIFeJV_mRbIF1PiJMRnCDns-DgA0zw-R1Ds_weap-wtK9mr0LQOGkJ18hFcBCOgQ6xJfyOR7FIA/pub?gid=840890542&single=true&output=csv";
+const UNLOCK_CODES_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRaQEIFeJV_mRbIF1PiJMRnCDns-DgA0zw-R1Ds_weap-wtK9mr0LQOGkJ18hFcBCOgQ6xJfyOR7FIA/pub?gid=811367780&single=true&output=csv";
+const AMAZON_TAG = "gadgetpuls061-21";
+const AMAZON_DOMAIN = "amazon.in";
+const STORAGE_KEY = "astropulse_sign";
+const TIER_STORAGE_KEY = "astropulse_tier";       // stores { tier, unlockedAt, expiresAt }
+
+const UPI_ID = "astropulseindia@ybl";
+const UPI_PAYEE_NAME = "Great Choudhary";
+const WHATSAPP_NUMBER = "919625027172";           // <-- confirm/replace with AstroPulse's WhatsApp number
+const APPS_SCRIPT_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL"; // <-- paste your deployed Apps Script /exec URL
+
+const PLANS = {
+  personal: { name: "Personal Plan", amount: 49,  durationDays: 30 },
+  kundli:   { name: "Kundli Plan",   amount: 399, durationDays: 90 }
+};
+
+/* ======================================================
+   ZODIAC DATA — glyph, name, wheel angle, gemstone
+   ====================================================== */
+const ZODIAC = [
+  { sign:"Aries",       glyph:"♈", angle:-90,  gem:{name:"Red Coral",       hindi:"Moonga",  kw:"red coral gemstone moonga"} },
+  { sign:"Taurus",      glyph:"♉", angle:-60,  gem:{name:"Diamond",         hindi:"Heera",   kw:"diamond gemstone heera"} },
+  { sign:"Gemini",      glyph:"♊", angle:-30,  gem:{name:"Emerald",         hindi:"Panna",   kw:"emerald gemstone panna"} },
+  { sign:"Cancer",      glyph:"♋", angle:0,    gem:{name:"Pearl",           hindi:"Moti",    kw:"natural pearl gemstone moti"} },
+  { sign:"Leo",         glyph:"♌", angle:30,   gem:{name:"Ruby",            hindi:"Manik",   kw:"ruby gemstone manik"} },
+  { sign:"Virgo",       glyph:"♍", angle:60,   gem:{name:"Emerald",         hindi:"Panna",   kw:"emerald gemstone panna"} },
+  { sign:"Libra",       glyph:"♎", angle:90,   gem:{name:"Diamond",         hindi:"Heera",   kw:"diamond gemstone heera"} },
+  { sign:"Scorpio",     glyph:"♏", angle:120,  gem:{name:"Red Coral",       hindi:"Moonga",  kw:"red coral gemstone moonga"} },
+  { sign:"Sagittarius", glyph:"♐", angle:150,  gem:{name:"Yellow Sapphire", hindi:"Pukhraj", kw:"yellow sapphire pukhraj gemstone"} },
+  { sign:"Capricorn",   glyph:"♑", angle:180,  gem:{name:"Blue Sapphire",   hindi:"Neelam",  kw:"blue sapphire neelam gemstone"} },
+  { sign:"Aquarius",    glyph:"♒", angle:210,  gem:{name:"Blue Sapphire",   hindi:"Neelam",  kw:"blue sapphire neelam gemstone"} },
+  { sign:"Pisces",      glyph:"♓", angle:240,  gem:{name:"Yellow Sapphire", hindi:"Pukhraj", kw:"yellow sapphire pukhraj gemstone"} }
+];
+
+/* ======================================================
+   Build the zodiac wheel
+   ====================================================== */
+function buildWheel(){
+  const stage = document.getElementById('wheel-stage');
+  const radius = window.innerWidth <= 420 ? 115 : 155;
+  ZODIAC.forEach(z => {
+    const btn = document.createElement('button');
+    btn.className = 'zodiac-btn';
+    btn.id = 'z-' + z.sign;
+    btn.setAttribute('aria-label', z.sign);
+    const rad = (z.angle * Math.PI) / 180;
+    const x = Math.cos(rad) * radius;
+    const y = Math.sin(rad) * radius;
+    btn.style.left = `calc(50% + ${x}px - 25px)`;
+    btn.style.top = `calc(50% + ${y}px - 25px)`;
+    // Labels above the glyph for the top half of the wheel, below for the bottom half
+    if (y < -10) btn.classList.add('label-top');
+    btn.innerHTML = `${z.glyph}<span class="tip">${z.sign}</span>`;
+    btn.addEventListener('click', () => selectSign(z.sign));
+    stage.appendChild(btn);
+  });
+}
+
+/* ======================================================
+   CSV parsing (handles quoted fields with commas)
+   ====================================================== */
+function splitCSVLine(line){
+  const result = [];
+  let current = "", inQuotes = false;
+  for (let i = 0; i < line.length; i++){
+    const ch = line[i];
+    if (ch === '"'){ inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes){ result.push(current); current = ""; }
+    else { current += ch; }
+  }
+  result.push(current);
+  return result;
+}
+function parseCSV(text){
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (lines.length === 0) return [];
+  const headers = splitCSVLine(lines[0]).map(h => h.trim());
+  const rows = [];
+  for (let i = 1; i < lines.length; i++){
+    const values = splitCSVLine(lines[i]);
+    const obj = {};
+    headers.forEach((h, idx) => obj[h] = (values[idx] || "").trim());
+    rows.push(obj);
+  }
+  return rows;
+}
+
+/* ======================================================
+   Fetch today's reading from Google Sheets
+   ====================================================== */
+async function fetchDailyReading(sign){
+  try{
+    const res = await fetch(DAILY_READINGS_CSV_URL);
+    const csvText = await res.text();
+    const rows = parseCSV(csvText);
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    let match = rows.find(r => r.date === todayStr && r.zodiac_sign === sign);
+    if (!match){
+      const signRows = rows.filter(r => r.zodiac_sign === sign);
+      match = signRows[signRows.length - 1];
+    }
+    return match || null;
+  } catch(err){
+    console.error("AstroPulse: failed to fetch reading", err);
+    return null;
+  }
+}
+
+/* ======================================================
+   Fallback static readings (used until Sheet is wired up,
+   or if the fetch fails — app should never show blank)
+   ====================================================== */
+const FALLBACK_READINGS = {
+  "Aries": "Today brings a burst of energy. A bold move at work could pay off, but avoid rushing into decisions without thinking them through.",
+  "Taurus": "Stability is your strength today. Financial matters need attention — a small decision now could benefit you later.",
+  "Gemini": "Communication flows easily today. A conversation you've been avoiding might finally happen, and go better than expected.",
+  "Cancer": "Emotions run deep today. Spend time with family — it will recharge you more than you expect.",
+  "Leo": "Your confidence shines today. A leadership opportunity may present itself — step up, you're ready for it.",
+  "Virgo": "Attention to detail serves you well today. Double-check important documents before sending them out.",
+  "Libra": "Balance is key today. A relationship matter needs your diplomatic touch — listen more than you speak.",
+  "Scorpio": "Intensity defines your day. Trust your instincts on a financial or career decision today.",
+  "Sagittarius": "Adventure calls today. A spontaneous plan could lead somewhere wonderful.",
+  "Capricorn": "Discipline pays off today. A long-term goal shows visible progress — keep going.",
+  "Aquarius": "Innovation is in the air. An unconventional idea deserves a second look today.",
+  "Pisces": "Intuition guides you well today. A creative project gets a breakthrough."
+};
+
+/* ======================================================
+   Daily remedies (Personal tier) — mantra, color, direction
+   ====================================================== */
+const REMEDIES = {
+  "Aries":       { mantra:"Om Angarakaya Namah",      wear:"Red",        avoid:"South direction for major decisions" },
+  "Taurus":      { mantra:"Om Shukraya Namah",        wear:"White",      avoid:"Overspending today" },
+  "Gemini":      { mantra:"Om Budhaya Namah",         wear:"Green",      avoid:"Gossip or unfinished conversations" },
+  "Cancer":      { mantra:"Om Chandraya Namah",       wear:"Pearl White",avoid:"Emotional decisions before evening" },
+  "Leo":         { mantra:"Om Suryaya Namah",         wear:"Gold/Orange",avoid:"Arguing with authority figures" },
+  "Virgo":       { mantra:"Om Budhaya Namah",         wear:"Light Green",avoid:"Skipping small details in paperwork" },
+  "Libra":       { mantra:"Om Shukraya Namah",        wear:"Pastel Pink",avoid:"Avoiding a needed conversation" },
+  "Scorpio":     { mantra:"Om Angarakaya Namah",      wear:"Maroon",     avoid:"Secretive dealings, be transparent" },
+  "Sagittarius": { mantra:"Om Gurave Namah",          wear:"Yellow",     avoid:"Overcommitting to new plans" },
+  "Capricorn":   { mantra:"Om Shanaye Namah",         wear:"Black/Navy", avoid:"Rushing a long-term decision" },
+  "Aquarius":    { mantra:"Om Shanaye Namah",         wear:"Blue",       avoid:"Isolating yourself from your team" },
+  "Pisces":      { mantra:"Om Gurave Namah",          wear:"Sea Green",  avoid:"Ignoring your intuition today" }
+};
+
+/* ======================================================
+   Amazon link builder
+   ====================================================== */
+function buildAmazonLink(keyword){
+  return `https://www.${AMAZON_DOMAIN}/s?k=${encodeURIComponent(keyword)}&tag=${AMAZON_TAG}`;
+}
+
+/* ======================================================
+   Render gemstone card
+   ====================================================== */
+function renderGemstone(sign){
+  const z = ZODIAC.find(z => z.sign === sign);
+  if (!z) return;
+  const card = document.getElementById('gemstone-card');
+  const link = buildAmazonLink(z.gem.kw);
+  card.innerHTML = `
+    <div class="gemstone-info">
+      <span class="gemstone-name">${z.gem.name}</span>
+      <span class="gemstone-hindi">${z.gem.hindi} — recommended for ${sign}</span>
+    </div>
+    <a href="${link}" target="_blank" rel="noopener sponsored" class="gemstone-buy-btn">Buy on Amazon</a>
+  `;
+  document.getElementById('gemstone-section').classList.add('visible');
+}
+
+/* ======================================================
+   Render reading card
+   ====================================================== */
+function renderReadingLoading(sign){
+  const card = document.getElementById('reading-card');
+  card.innerHTML = `<div class="empty-state">Reading the stars for ${sign}…</div>`;
+  card.classList.add('visible');
+}
+
+function renderReading(sign, reading){
+  const card = document.getElementById('reading-card');
+  const today = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+  const text = reading?.reading_text || FALLBACK_READINGS[sign];
+  const luckyNumber = reading?.lucky_number;
+  const luckyColor = reading?.lucky_color;
+  const mood = reading?.mood;
+
+  let statsHTML = "";
+  if (luckyNumber) statsHTML += `<div class="stat-chip">Lucky number <b>${luckyNumber}</b></div>`;
+  if (luckyColor) statsHTML += `<div class="stat-chip">Lucky color <b>${luckyColor}</b></div>`;
+  if (mood) statsHTML += `<div class="stat-chip">Today's mood <b>${mood}</b></div>`;
+
+  const tier = getActiveTier();
+  let premiumHTML = "";
+  if (tier === "personal" || tier === "kundli"){
+    const r = REMEDIES[sign];
+    premiumHTML = `
+      <div class="premium-block">
+        <span class="premium-label">Today's Remedy · Personal</span>
+        <p>Chant <b>${r.mantra}</b> today. Wear <b>${r.wear}</b>. Avoid: ${r.avoid}.</p>
+      </div>
+    `;
+  }
+  if (tier === "kundli"){
+    premiumHTML += `
+      <div class="premium-block">
+        <span class="premium-label">Kundli Tier</span>
+        <p>Your monthly & yearly forecast and birth chart are prepared from the details you share below.</p>
+      </div>
+    `;
+  }
+
+  card.innerHTML = `
+    <div class="reading-card-head">
+      <span class="reading-sign">${sign}</span>
+      <span class="reading-date">${today}</span>
+    </div>
+    <p class="reading-text">${text}</p>
+    <div class="reading-stats">${statsHTML}</div>
+    ${premiumHTML}
+  `;
+  card.classList.add('visible');
+}
+
+/* ======================================================
+   Sign selection flow
+   ====================================================== */
+async function selectSign(sign){
+  document.querySelectorAll('.zodiac-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('z-' + sign).classList.add('active');
+  document.getElementById('wheel-center').textContent = sign;
+
+  localStorage.setItem(STORAGE_KEY, sign);
+
+  renderReadingLoading(sign);
+  const reading = await fetchDailyReading(sign);
+  renderReading(sign, reading);
+  renderGemstone(sign);
+}
+
+/* ======================================================
+   Init
+   ====================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  buildWheel();
+
+  const savedSign = localStorage.getItem(STORAGE_KEY);
+  if (savedSign){
+    selectSign(savedSign);
+  }
+
+  document.getElementById('reset-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem(STORAGE_KEY);
+    document.querySelectorAll('.zodiac-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('wheel-center').textContent = "Select your sign";
+    document.getElementById('reading-card').innerHTML = '<div class="empty-state" id="empty-state">Your reading will appear here once you choose a sign above ✨</div>';
+    document.getElementById('gemstone-section').classList.remove('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ======================================================
+   SUBSCRIPTION — tier state
+   ====================================================== */
+function getActiveTier(){
+  try{
+    const raw = localStorage.getItem(TIER_STORAGE_KEY);
+    if (!raw) return "free";
+    const data = JSON.parse(raw);
+    if (!data.expiresAt || Date.now() > data.expiresAt) return "free";
+    return data.tier;
+  } catch(e){
+    return "free";
+  }
+}
+
+function setActiveTier(tier){
+  const plan = PLANS[tier];
+  if (!plan) return;
+  const data = {
+    tier,
+    unlockedAt: Date.now(),
+    expiresAt: Date.now() + plan.durationDays * 24 * 60 * 60 * 1000
+  };
+  localStorage.setItem(TIER_STORAGE_KEY, JSON.stringify(data));
+}
+
+function applyTierToPage(){
+  const tier = getActiveTier();
+  document.getElementById('kundli-section').style.display = (tier === "kundli") ? "block" : "none";
+
+  // Update pricing CTAs to reflect current subscription
+  const personalBtn = document.querySelector('.price-card.featured .price-card-cta');
+  const kundliBtn = document.querySelector('.price-card:nth-child(3) .price-card-cta');
+  if (tier === "personal" && personalBtn){
+    personalBtn.textContent = "Active";
+    personalBtn.disabled = true;
+  }
+  if (tier === "kundli" && kundliBtn){
+    kundliBtn.textContent = "Active";
+    kundliBtn.disabled = true;
+  }
+}
+
+/* ======================================================
+   UPI MODAL
+   ====================================================== */
+let currentModalPlanKey = null;
+
+function buildUpiDeepLink(amount, planLabel){
+  const params = new URLSearchParams({
+    pa: UPI_ID,
+    pn: UPI_PAYEE_NAME,
+    am: String(amount),
+    cu: "INR",
+    tn: `AstroPulse ${planLabel}`
+  });
+  return `upi://pay?${params.toString()}`;
+}
+
+function openUpiModal(planKey){
+  const plan = PLANS[planKey];
+  if (!plan) return;
+  currentModalPlanKey = planKey;
+
+  document.getElementById('modal-plan-name').textContent = plan.name;
+  document.getElementById('modal-amount').textContent = `₹${plan.amount} · ${plan.durationDays === 30 ? "monthly" : "quarterly"}`;
+
+  const deepLink = buildUpiDeepLink(plan.amount, plan.name);
+  document.getElementById('upi-pay-link').href = deepLink;
+  document.getElementById('payment-details-wrap').style.display = "block";
+  document.getElementById('payment-details-form').reset();
+  document.getElementById('pd-msg').textContent = "";
+  document.getElementById('pd-msg').className = "unlock-msg";
+  document.getElementById('unlock-code-row').style.display = "none";
+
+  // Render QR (uses qrcodejs loaded via CDN)
+  const qrEl = document.getElementById('qr-code');
+  qrEl.innerHTML = "";
+  if (window.QRCode){
+    new QRCode(qrEl, { text: deepLink, width: 180, height: 180, colorDark: "#0a0e1f", colorLight: "#ffffff" });
+  } else {
+    qrEl.textContent = "QR unavailable — use the Pay button below.";
+  }
+
+  document.getElementById('unlock-code-input').value = "";
+  document.getElementById('unlock-msg').textContent = "";
+  document.getElementById('unlock-msg').className = "unlock-msg";
+
+  document.getElementById('upi-modal').classList.add('open');
+}
+
+function closeUpiModal(){
+  document.getElementById('upi-modal').classList.remove('open');
+}
+
+/* ======================================================
+   Unlock code validation against Google Sheet
+   Sheet tab "UnlockCodes" expected columns: code, tier, status
+   status should be "unused" — once redeemed, manually mark "used"
+   in your Sheet to prevent code reuse.
+   ====================================================== */
+async function validateUnlockCode(code){
+  try{
+    const res = await fetch(UNLOCK_CODES_CSV_URL);
+    const csvText = await res.text();
+    const rows = parseCSV(csvText);
+    const match = rows.find(r => r.code === code.trim());
+    if (!match) return { ok:false, reason:"not_found" };
+    if (match.status && match.status.toLowerCase() === "used") return { ok:false, reason:"already_used" };
+    return { ok:true, tier: match.tier };
+  } catch(err){
+    console.error("AstroPulse: unlock validation failed", err);
+    return { ok:false, reason:"network_error" };
+  }
+}
+
+async function handleUnlockSubmit(){
+  const input = document.getElementById('unlock-code-input');
+  const msgEl = document.getElementById('unlock-msg');
+  const code = input.value.trim();
+  if (!code){
+    msgEl.textContent = "Enter the code you received on WhatsApp.";
+    msgEl.className = "unlock-msg error";
+    return;
+  }
+  msgEl.textContent = "Checking…";
+  msgEl.className = "unlock-msg";
+
+  const result = await validateUnlockCode(code);
+  if (result.ok){
+    setActiveTier(result.tier || currentModalPlanKey);
+    msgEl.textContent = "Unlocked! Your plan is now active.";
+    msgEl.className = "unlock-msg success";
+    setTimeout(() => {
+      closeUpiModal();
+      applyTierToPage();
+      const savedSign = localStorage.getItem(STORAGE_KEY);
+      if (savedSign) selectSign(savedSign);
+    }, 900);
+  } else if (result.reason === "not_configured"){
+    msgEl.textContent = "Unlock codes aren't set up yet — message us on WhatsApp instead.";
+    msgEl.className = "unlock-msg error";
+  } else if (result.reason === "already_used"){
+    msgEl.textContent = "This code has already been used.";
+    msgEl.className = "unlock-msg error";
+  } else {
+    msgEl.textContent = "Code not found. Double-check it, or message us on WhatsApp.";
+    msgEl.className = "unlock-msg error";
+  }
+}
+
+/* ======================================================
+   Payment details — submitted directly from the homepage,
+   no WhatsApp app-switch required. Logs to your Apps Script
+   backend (PendingPayments sheet) for you to verify & issue
+   an unlock code.
+   ====================================================== */
+async function handlePaymentDetailsSubmit(e){
+  e.preventDefault();
+  const msgEl = document.getElementById('pd-msg');
+  const name = document.getElementById('pd-name').value.trim();
+  const phone = document.getElementById('pd-phone').value.trim();
+  const utr = document.getElementById('pd-utr').value.trim();
+  const plan = PLANS[currentModalPlanKey];
+
+  if (!name || !phone || !utr){
+    msgEl.textContent = "Please fill in all fields.";
+    msgEl.className = "unlock-msg error";
+    return;
+  }
+
+  msgEl.textContent = "Submitting…";
+  msgEl.className = "unlock-msg";
+
+  const payload = {
+    name, phone, utr,
+    plan: currentModalPlanKey,
+    amount: plan.amount,
+    timestamp: new Date().toISOString()
+  };
+
+  if (APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL"){
+    // Not wired up yet — fall back to WhatsApp so nothing breaks
+    const waText = encodeURIComponent(`Hi AstroPulse, payment details:\nName: ${name}\nPhone: ${phone}\nUTR: ${utr}\nPlan: ${plan.name} (₹${plan.amount})`);
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`, '_blank');
+    msgEl.textContent = "Opening WhatsApp to send these details…";
+    msgEl.className = "unlock-msg success";
+    return;
+  }
+
+  try{
+    // text/plain avoids a CORS preflight against Apps Script
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    document.getElementById('payment-details-wrap').innerHTML =
+      `<div class="pd-success-box">Got it, ${name}! We're verifying your payment and will send your unlock code on WhatsApp shortly.</div>`;
+  } catch(err){
+    console.error("AstroPulse: payment details submission failed", err);
+    msgEl.textContent = "Couldn't submit — please try again or message us on WhatsApp.";
+    msgEl.className = "unlock-msg error";
+  }
+}
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('kundli-form');
+  if (form){
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('kundli-name').value.trim();
+      const dob = document.getElementById('kundli-dob').value;
+      const time = document.getElementById('kundli-time').value;
+      const place = document.getElementById('kundli-place').value.trim();
+      const partnerDob = document.getElementById('kundli-partner-dob').value.trim();
+
+      let msg = `Hi AstroPulse, here are my Kundli details:\nName: ${name}\nDOB: ${dob}\nTime: ${time || "not specified"}\nPlace: ${place}`;
+      if (partnerDob) msg += `\nPartner's DOB (for match score): ${partnerDob}`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+  }
+
+  document.getElementById('modal-close-btn')?.addEventListener('click', closeUpiModal);
+  document.getElementById('unlock-submit-btn')?.addEventListener('click', handleUnlockSubmit);
+  document.getElementById('upi-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'upi-modal') closeUpiModal();
+  });
+
+  document.getElementById('toggle-code-entry')?.addEventListener('click', () => {
+    const row = document.getElementById('unlock-code-row');
+    row.style.display = (row.style.display === "none") ? "flex" : "none";
+  });
+
+  document.getElementById('payment-details-form')?.addEventListener('submit', handlePaymentDetailsSubmit);
+
+  applyTierToPage();
+});
+</script>
+
+</body>
+</html>
